@@ -51,7 +51,6 @@ header h1{font:700 21px/1 var(--pix);color:var(--red);letter-spacing:.02em;text-
 .first{height:calc(var(--screen) - var(--hdr));display:flex;flex-direction:column;padding:12px 12px 4px}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #reels{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .6s}
-#stage.done #reels{opacity:.5}
 .payline{position:absolute;top:4px;bottom:4px;left:33.33%;width:33.34%;border:3px dashed var(--red);pointer-events:none;z-index:2}
 .reel{position:relative;flex:1;min-height:0;overflow:hidden;cursor:pointer;border-bottom:2px dashed var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent)}
 .reel:last-child{border-bottom:0}
@@ -65,14 +64,14 @@ header h1{font:700 21px/1 var(--pix);color:var(--red);letter-spacing:.02em;text-
 .held{position:absolute;left:50%;top:3px;transform:translateX(-50%);font-size:11px;font-weight:700;background:var(--red);color:#fff;padding:1px 6px;border:2px solid var(--ink);z-index:3}
 .reel.stop .track{animation:bump .25s}
 @keyframes bump{40%{filter:brightness(1.15)}}
-#fig{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.97);transition:opacity .7s,transform .7s;z-index:4}
+#stage.done #reels{opacity:.1;pointer-events:none}
+#stage.done .payline{opacity:0}
+.payline{transition:opacity .6s}
+#fig{position:absolute;inset:0;pointer-events:none;opacity:0;transform:scale(.97);transition:opacity .7s,transform .7s;z-index:4}
 #stage.done #fig{opacity:1;transform:none}
-.figure{position:relative;height:96%;aspect-ratio:100/160;max-width:100%;background:radial-gradient(closest-side,#fff 72%,rgba(255,255,255,0))}
-.figure .body{position:absolute;inset:0;width:100%;height:100%}
-.layer{position:absolute;display:grid;place-items:center}
-.layer{grid-template:minmax(0,1fr)/minmax(0,1fr)}
-.layer img,.layer svg{width:100%;height:100%;object-fit:contain;display:block}
-.layer.hang img{object-position:50% 0}
+.piece{position:absolute;padding:0;display:block}
+#stage.done .piece{pointer-events:auto}
+.piece img,.piece svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 #empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);z-index:5;background:#fff}
 #empty a{color:var(--red);font-weight:700}
 #spin{display:block;margin:6px auto 0;width:min(100%,340px);cursor:pointer}
@@ -130,7 +129,7 @@ header h1{font:700 21px/1 var(--pix);color:var(--red);letter-spacing:.02em;text-
   </div>
   <div><h3>TOPS</h3><div class="prow" id="sleeves"></div></div>
   <div><h3>BOTTOMS</h3><div class="prow" id="fits"></div></div>
-  <p class="tip">Tap a reel to hold that piece while the others spin.</p>
+  <p class="tip">Tap a piece to hold it while the others spin.</p>
 </div>
 </section>
 
@@ -321,7 +320,7 @@ const SHAPES={
  skirt:{b:[0,0,100,95],d:'M50,3 L75,2 C83,30 93,60 98,85 C85,92 66,94 50,94 C34,94 15,92 2,85 C7,60 17,30 25,2 L50,3 Z',line:'M23,10 C35,12 65,12 77,10 M38,30 L32,80 M62,30 L68,80'},
  onepiece:{b:[0,0,64,100],d:'M32,13 C37,13 40,9 41,2 L46,2 C45,11 47,16 51,19 C50,28 47,34 46,41 C51,58 59,78 62,94 C53,98 42,99 32,99 C22,99 11,98 2,94 C5,78 13,58 18,41 C17,34 14,28 13,19 C17,16 19,11 18,2 L23,2 C24,9 27,13 32,13 Z',line:'M18,41 C26,43 38,43 46,41'},
  hat:{b:[0,0,100,70],d:'M50,4 C72,4 85,18 86,42 C94,46 99,54 97,62 C86,55 70,53 50,53 C30,53 14,55 3,62 C1,54 6,46 14,42 C15,18 28,4 50,4 Z',line:'M14,42 C30,36 70,36 86,42 M50,4 L50,37 M36,7 C28,16 26,28 27,38 M64,7 C72,16 74,28 73,38'},
- shoes:{b:[0,0,86,100],d:'M64,3 C74,3 78,12 77,26 C76,38 83,50 82,70 C81,89 74,97 64,97 C53,97 47,87 47,70 C47,50 52,40 51,26 C50,12 54,3 64,3 Z M22,3 C12,3 8,12 9,26 C10,38 3,50 4,70 C5,89 12,97 22,97 C33,97 39,87 39,70 C39,50 34,40 35,26 C36,12 32,3 22,3 Z',line:'M64,9 C71,9 72,18 71,28 C70,36 58,36 57,28 C56,18 57,9 64,9 M55,45 L74,45 M54,53 L76,53 M53,61 L77,61 M22,9 C15,9 14,18 15,28 C16,36 28,36 29,28 C30,18 29,9 22,9 M31,45 L12,45 M32,53 L10,53 M33,61 L9,61'},
+ shoes:{b:[0,0,100,46],d:'M5,9 C5,4 9,2 13,4 C19,9 29,10 36,5 L40,2 C42,1 44,2 45,4 C51,11 58,16 67,19 C80,22 91,24 95,31 C96,33 97,35 97,37 C99,41 96,45 91,45 L10,45 C5,45 2,42 4,37 C5,29 6,18 5,9 Z',line:'M4,37 C30,38.5 65,38.5 97,37 M48,8 L42,14 M54,12.5 L48,19 M60,16 L54,23 M81,23 C76,27 75,33 77,38 M5,20 C13,22 17,29 18,37.5'},
  watch:{b:[26,2,48,96],d:'M40 4 L60 4 L60 96 L40 96 Z M50 28 A22 22 0 1 1 49.9 28 Z'},
  glasses:{b:[4,36,92,30],d:'M6 38 L42 38 L42 64 L6 64 Z M58 38 L94 38 L94 64 L58 64 Z M42 46 L58 46 L58 52 L42 52 Z'},
  sunglasses:{b:[4,36,92,32],d:'M6 38 L42 38 L40 66 L10 66 Z M58 38 L94 38 L90 66 L60 66 Z M42 44 L58 44 L58 50 L42 50 Z'},
@@ -333,12 +332,12 @@ const SHAPES={
  scarf:{d:'M18 10 L82 10 L82 30 L64 30 L64 96 L44 96 L44 30 L18 30 Z'},
  bag:{d:'M18 40 L82 40 L88 90 L12 90 Z',line:'M36 40 Q36 16 50 16 Q64 16 64 40'},
  other:{d:STAR}};
-/* where each piece sits on the 100 x 160 figure: [top,left,width,height] */
-const REGION={hat:[0,40.5,19,13.3],top:[22,22,56,56],longtop:[22,18,64,56],jumper:[21.5,17,66,57],jacket:[20.5,16,68,61],onepiece:[22,22,56,88],long:[70,29,42,75],shorts:[70,24,52,42],skirt:[70,22,56,53],shoes:[139,37,26,21],
- watch:[74,20,8,10],bracelet:[75,72,8,8],glasses:[8.5,43,14,7],sunglasses:[8.5,43,14,7],necklace:[23,42,16,16],earrings:[12,42.5,15,8],ring:[80,72.5,5,5],belt:[68,33,34,7],scarf:[20,38,24,32],bag:[74,70,28,28],other:[48,78,18,18]};
-/* real body or waist width on the figure, used to scale photos */
+/* natural size of each piece (a person is 160 units tall); small accessories are drawn a bit larger */
+const SIZE={hat:[27,20],top:[56,56],longtop:[64,56],jumper:[66,57],jacket:[68,61],onepiece:[56,88],long:[44,78],shorts:[52,42],skirt:[56,53],shoes:[42,24],
+ watch:[13,24],bracelet:[15,15],glasses:[26,11],sunglasses:[26,11],necklace:[19,19],earrings:[17,14],ring:[10,10],belt:[24,11],scarf:[20,32],bag:[26,28],other:[18,18]};
+/* real body or waist width on the figure, used to size photos */
 const BODYW={top:37,longtop:37,jumper:39,jacket:42,onepiece:35,long:30,shorts:30,skirt:29};
-const Z={long:1,shorts:1,skirt:1,shoes:2,onepiece:3,top:4,longtop:4,belt:5,jumper:5,jacket:6,scarf:7,hat:7,necklace:7};
+const NEAR_HEAD=['glasses','sunglasses','earrings','necklace','scarf'];
 const BASE_ORDER=['hat','jacket','jumper','top','onepiece','bottom','shoes'];
 
 const $=id=>document.getElementById(id);
@@ -496,16 +495,17 @@ function sizeTrack(k){
   for(const t of tr.children)t.style.width=w+'px';
   tr.style.transform=`translateX(${-(reelState[k].idx-1)*w}px)`;
 }
-const ro=new ResizeObserver(()=>{if(!spinning)activeReels().forEach(sizeTrack)});
+const ro=new ResizeObserver(()=>{if(spinning)return;activeReels().forEach(sizeTrack);if($('stage').classList.contains('done'))renderFig()});
 ro.observe($('reels'));
-$('reels').addEventListener('click',e=>{
-  const r=e.target.closest('.reel');if(!r||spinning)return;
-  const k=r.dataset.k;if(!result[k])return;
+const HELD='<span class="held">HELD</span>';
+function toggleHold(k){
+  if(spinning||!result[k])return;
   holds[k]=!holds[k];
-  r.querySelector('.held')?.remove();
-  if(holds[k])r.insertAdjacentHTML('afterbegin','<span class="held">HELD</span>');
+  for(const el of [reelEl(k),$('fig').querySelector(`.piece[data-k="${CSS.escape(k)}"]`)]){if(!el)continue;el.querySelector('.held')?.remove();if(holds[k])el.insertAdjacentHTML('afterbegin',HELD)}
   audio();tone(holds[k]?900:500,.05,.04);
-});
+}
+$('reels').addEventListener('click',e=>{const r=e.target.closest('.reel');if(r)toggleHold(r.dataset.k)});
+$('fig').addEventListener('click',e=>{const r=e.target.closest('.piece');if(r)toggleHold(r.dataset.k)});
 
 function hideFig(){$('stage').classList.remove('done')}
 function spin(){
@@ -565,21 +565,50 @@ function spin(){
 }
 $('spin').addEventListener('click',spin);
 
-/* ---------- try-on figure ---------- */
-const BODY=`<svg class="body" viewBox="0 0 100 160" aria-hidden="true"><g fill="#f1eaea"><ellipse cx="50" cy="12.5" rx="6.5" ry="8.5"/><path d="M46.5 18 L53.5 18 C53.5 24 55 25.5 60 27 C67 28.5 69.5 31 70.5 38 C72 52 74.5 66 76.5 80 C77.5 86 74 88 73 83 C71 70 67.5 56 65.5 44 C65 52 62 58 62 64 C63 70 65 74 65.5 80 C66 100 61 125 59 147 L53 147 C53 125 52 105 50 87 C48 105 47 125 47 147 L41 147 C39 125 34 100 34.5 80 C35 74 37 70 38 64 C38 58 35 52 34.5 44 C32.5 56 29 70 27 83 C26 88 22.5 86 23.5 80 C25.5 66 28 52 29.5 38 C30.5 31 33 28.5 40 27 C45 25.5 46.5 24 46.5 18 Z"/></g></svg>`;
-function place(it,sk){
-  const R=REGION[sk]||REGION.other,m=it.photo&&it.cut&&it.m,B=BODYW[sk];
-  let [t,l,w,h]=R;
-  if(m&&B&&m.tw>0&&m.ar>0){
-    // scale the photo so the garment's own body width matches the figure
-    let W=B/m.tw,H=W/m.ar;const k=Math.min((sk==='long'?1.04:1.3)*h,Math.max(.78*h,H))/H;
-    W*=k;H*=k;l=50-W*m.tc;t=t-H*m.ty;w=W;h=H;
+/* ---------- finished outfit, laid out flat ---------- */
+function natural(it,sk){
+  const [w,h]=SIZE[sk]||SIZE.other,m=it.photo&&it.cut&&it.m;
+  if(!m||!(m.ar>0))return [w,h];
+  if(BODYW[sk]&&m.tw>0){ // size a garment by its body or waist width, so sleeves don't shrink it
+    const W=BODYW[sk]/m.tw,H=W/m.ar,k=Math.min(1.25*h,Math.max(.78*h,H))/H;return [W*k,H*k];
   }
-  return `top:${(t/1.6).toFixed(2)}%;left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;height:${(h/1.6).toFixed(2)}%;z-index:${Z[sk]??9}`;
+  const k=Math.min(w/m.ar,h);return [k*m.ar,k];
 }
 function renderFig(){
-  const pieces=activeReels().filter(k=>result[k]).map(k=>({it:result[k],sk:shapeKey(result[k])}));
-  $('fig').innerHTML=`<div class="figure" aria-label="Your outfit layered together">${BODY}${pieces.map(p=>`<div class="layer${BODYW[p.sk]?' hang':''}" style="${place(p.it,p.sk)}">${art(p.it)}</div>`).join('')}</div>`;
+  const W=$('fig').clientWidth,H=$('fig').clientHeight;if(!W||!H)return;
+  const all=activeReels().filter(k=>result[k]).map(k=>{const it=result[k],sk=shapeKey(it),[w,h]=natural(it,sk);return {k,it,sk,w,h}});
+  const get=(...ks)=>ks.map(k=>all.find(p=>p.k===k)).filter(Boolean),col=ps=>({ps,w:Math.max(...ps.map(p=>p.w)),h:ps.reduce((a,p)=>a+p.h,0)+(ps.length-1)*4});
+  const acc=all.filter(p=>p.it.cat==='extra'),near=acc.filter(p=>NEAR_HEAD.includes(p.sk)),rest=acc.filter(p=>!NEAR_HEAD.includes(p.sk));
+  const around=(mid,ps)=>{const L=ps.filter((_,i)=>i%2),R=ps.filter((_,i)=>!(i%2));return [...L.map(p=>col([p])),...mid.map(p=>col([p])),...R.map(p=>col([p]))]};
+  const L=rest.filter((_,i)=>i%2===0),R=rest.filter((_,i)=>i%2),low=get('bottom');
+  const rows=[
+    {c:around(get('hat'),near)},
+    {c:get('top','onepiece','jumper','jacket').map(p=>col([p])),tops:true}, // lightest on the left, jacket on the right
+    {c:low.length?[...(L.length?[col(L)]:[]),col(low),...(R.length?[col(R)]:[])]:rest.map(p=>col([p]))},
+    {c:get('shoes').map(p=>col([p]))}
+  ].filter(r=>r.c.length);
+  const GX=5,GY=7,wide=W*.95;
+  for(const r of rows){r.w=r.c.reduce((a,c)=>a+c.w,0);r.h=Math.max(...r.c.map(c=>c.h));r.max=(wide-(r.c.length-1)*GX)/r.w}
+  const top=rows.find(r=>r.tops),limit=top?top.max*1.5:99,room=H-GY*(rows.length+1);
+  let s=Math.min(limit,8);
+  while(s>.3&&rows.reduce((a,r)=>a+r.h*Math.min(s,r.max),0)>room)s-=.02;
+  const used=rows.reduce((a,r)=>a+r.h*Math.min(s,r.max),0),gap=Math.min(26,(H-used)/(rows.length+1));
+  let y=(H-used-gap*(rows.length-1))/2,out='';
+  for(const r of rows){
+    const z=Math.min(s,r.max),gx=r.tops?GX:Math.min(18,Math.max(GX,(W-r.w*z)/(r.c.length+1)));
+    let x=(W-r.w*z-gx*(r.c.length-1))/2;
+    for(const c of r.c){
+      let v=y+(r.tops?0:(r.h-c.h)*z/2);
+      for(const p of c.ps){
+        const pc=(n,t)=>(n/t*100).toFixed(2)+'%';
+        out+=`<button class="piece" data-k="${p.k}" aria-label="${esc(p.it.name)}, tap to hold" style="left:${pc(x+(c.w-p.w)*z/2,W)};top:${pc(v,H)};width:${pc(p.w*z,W)};height:${pc(p.h*z,H)}">${holds[p.k]?HELD:''}${art(p.it)}</button>`;
+        v+=(p.h+4)*z;
+      }
+      x+=c.w*z+gx;
+    }
+    y+=r.h*z+gap;
+  }
+  $('fig').innerHTML=out;
 }
 
 /* ---------- closet ---------- */
@@ -960,7 +989,7 @@ function guideSVG(key){
   const g=`<g transform="translate(${(75-w*k)/2-x*k} ${(100-h*k)/2-y*k}) scale(${k})" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
   return `<defs><mask id="m"><rect width="75" height="100" fill="#fff"/>${g}<path d="${s.d}" fill="#000" ${s.fr?'fill-rule="evenodd"':''}/></g></mask></defs><rect width="75" height="100" fill="rgba(20,14,14,.45)" mask="url(#m)"/>${g}<path d="${s.d}" stroke="#231a1a" stroke-opacity=".5" stroke-width="${1.7/k}"/><path d="${s.d}" stroke="#fff" stroke-width="${.8/k}"/>${s.line?`<path d="${s.line}" stroke="#fff" stroke-opacity=".75" stroke-width="${.45/k}" stroke-dasharray="${1.6/k} ${1.4/k}"/>`:''}</g>`;
 }
-const camHint=k=>k==='shoes'?'Photograph the pair from above, toes pointing down.':k==='long'?'Lay them flat, waistband at the top, legs slightly apart.':['longtop','jumper','jacket'].includes(k)?'Sleeves a little away from the body. Lying flat or on a hanger both work.':'Roughly fill the outline. It does not have to match exactly.';
+const camHint=k=>k==='shoes'?'From the side, camera low down at shoe height. One shoe is enough.':k==='long'?'Lay them flat, waistband at the top, legs slightly apart.':['longtop','jumper','jacket'].includes(k)?'Sleeves a little away from the body. Lying flat or on a hanger both work.':'Roughly fill the outline. It does not have to match exactly.';
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
 $('cam-open').addEventListener('click',async()=>{
   $('cam-err').hidden=true;

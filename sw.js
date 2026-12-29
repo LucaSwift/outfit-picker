@@ -1,7 +1,7 @@
 // Outfit Picker service worker: makes the app work offline.
 // The page itself is fetched fresh when online (so updates show up quickly)
 // and falls back to the saved copy when offline.
-const CACHE = 'outfit-picker-v2';
+const CACHE = 'outfit-picker-v3';
 const AI = 'outfit-picker-ai-v1'; // the big cut-out files; kept across app updates
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
